@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Dashboard | Habit Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --danger: #e63946;
+            --warning: #fca311;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #cbd8f2;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dashboard-card {
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .habit-item {
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .habit-item:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+        
+        .completed {
+            background-color: rgba(76, 201, 240, 0.1);
+            border-left-color: var(--success);
+        }
+        
+        .streak-badge {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .progress-bar {
+            background-color: var(--primary);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .leaderboard-item {
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+        }
+        
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+        
+        .rank-1 {
+            background-color: rgba(255, 215, 0, 0.1);
+        }
+        
+        .rank-2 {
+            background-color: rgba(192, 192, 192, 0.1);
+        }
+        
+        .rank-3 {
+            background-color: rgba(205, 127, 50, 0.1);
+        }
+        
+        .modal-header {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-tasks me-2"></i>ProToday</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-chart-bar me-1"></i> Analytics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-trophy me-1"></i> Leaderboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-cog me-1"></i> Settings</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 mb-4">
+                <div class="dashboard-card p-3 bg-white">
+                    <h5 class="mb-3">Quick Stats</h5>
+                    <div class="stat-card">
+                        <div class="stat-value">7</div>
+                        <div class="stat-label">Current Streak</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">85%</div>
+                        <div class="stat-label">Completion Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Habits Tracked</div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6 class="mt-3">Today's Focus</h6>
+                    <div class="progress mt-2" style="height: 8px;">
+                        <div class="progress-bar" role="progressbar" style="width: 65%;"></div>
+                    </div>
+                    <small class="text-muted">65% of daily goals completed</small>
+                    
+                    <button class="btn btn-primary w-100 mt-4" data-bs-toggle="modal" data-bs-target="#addHabitModal">
+                        <i class="fas fa-plus me-2"></i>Add New Habit
+                    </button>
+                </div>
+                
+                <div class="dashboard-card p-3 bg-white mt-4">
+                    <h5 class="mb-3">Categories</h5>
+                    <div class="list-group list-group-flush">
+                        <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            Health & Fitness
+                            <span class="badge bg-primary rounded-pill">2</span>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            Learning
+                            <span class="badge bg-primary rounded-pill">1</span>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            Productivity
+                            <span class="badge bg-primary rounded-pill">2</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Dashboard -->
+            <div class="col-lg-9">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Today's Habits</h2>
+                            <div class="btn-group">
+                                <button class="btn btn-outline-primary active">Daily</button>
+                                <button class="btn btn-outline-primary">Weekly</button>
+                                <button class="btn btn-outline-primary">Monthly</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Habit List -->
+                <div class="row" id="habitList">
+                    <!-- Habit items will be dynamically added here -->
+                </div>
+                
+                <!-- Analytics Section -->
+                <div class="row mt-5">
+                    <div class="col-12">
+                        <div class="dashboard-card p-4 bg-white">
+                            <h4 class="mb-4">Progress Analytics</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <canvas id="streakChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <canvas id="completionChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Leaderboard Section -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="dashboard-card p-4 bg-white">
+                            <h4 class="mb-4">Friends Leaderboard</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Name</th>
+                                            <th>Current Streak</th>
+                                            <th>Completion %</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="leaderboardBody">
+                                        <!-- Leaderboard data will be dynamically added here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Habit Modal -->
+    <div class="modal fade" id="addHabitModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Habit</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addHabitForm">
+                        <div class="mb-3">
+                            <label for="habitName" class="form-label">Habit Name</label>
+                            <input type="text" class="form-control" id="habitName" placeholder="e.g., 8hrs Sleep" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="habitCategory" class="form-label">Category</label>
+                            <select class="form-select" id="habitCategory">
+                                <option value="health">Health & Fitness</option>
+                                <option value="learning">Learning</option>
+                                <option value="productivity">Productivity</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="habitFrequency" class="form-label">Frequency</label>
+                            <select class="form-select" id="habitFrequency">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="habitReminder" class="form-label">Reminder Time (Optional)</label>
+                            <input type="time" class="form-control" id="habitReminder">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveHabitBtn">Save Habit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-5">
+        <div class="container">
+            <p>ProToday Habit Tracker &copy; </p>
+            <div class="mt-2">
+                <a href="#" class="text-light me-3"><i class="fab fa-github"></i></a>
+                <a href="#" class="text-light me-3"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-light"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sample data for demonstration
+        const habits = [
+            { id: 1, name: "Morning Meditation", category: "health", completed: true, streak: 7 },
+            { id: 2, name: "30-min Exercise", category: "health", completed: true, streak: 5 },
+            { id: 3, name: "Read 20 pages", category: "learning", completed: false, streak: 6 },
+            { id: 4, name: "Plan next day", category: "productivity", completed: true, streak: 11 },
+            { id: 5, name: "No social media before noon", category: "productivity", completed: false, streak: 3 }
+        ];
+
+        const leaderboardData = [
+            { name: "You", streak: 7, completion: 85, rank: 1 },
+            { name: "Priya", streak: 12, completion: 92, rank: 2 },
+            { name: "Kavya", streak: 9, completion: 78, rank: 3 },
+            { name: "Thanu", streak: 5, completion: 65, rank: 4 },
+            { name: "Samira", streak: 3, completion: 58, rank: 5 }
+        ];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            renderHabits();
+            renderLeaderboard();
+            initializeCharts();
+            
+            // Add habit form submission
+            document.getElementById('saveHabitBtn').addEventListener('click', function() {
+                const name = document.getElementById('habitName').value;
+                const category = document.getElementById('habitCategory').value;
+                
+                if (name) {
+                    // In a real app, you would save to a database
+                    habits.push({
+                        id: habits.length + 1,
+                        name: name,
+                        category: category,
+                        completed: false,
+                        streak: 0
+                    });
+                    
+                    renderHabits();
+                    
+                    // Close modal and reset form
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addHabitModal'));
+                    modal.hide();
+                    document.getElementById('addHabitForm').reset();
+                }
+            });
+        });
+
+        // Render habit list
+        function renderHabits() {
+            const habitList = document.getElementById('habitList');
+            habitList.innerHTML = '';
+            
+            habits.forEach(habit => {
+                const habitCol = document.createElement('div');
+                habitCol.className = 'col-md-6 mb-3';
+                
+                const habitItem = document.createElement('div');
+                habitItem.className = `dashboard-card p-3 bg-white habit-item ${habit.completed ? 'completed' : ''}`;
+                habitItem.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="mb-1">${habit.name}</h5>
+                            <span class="badge bg-light text-dark">${getCategoryName(habit.category)}</span>
+                        </div>
+                        <span class="badge streak-badge">${habit.streak} days</span>
+                    </div>
+                    <div class="mt-3 d-flex justify-content-between align-items-center">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" ${habit.completed ? 'checked' : ''} 
+                                onchange="toggleHabit(${habit.id})">
+                            <label class="form-check-label">${habit.completed ? 'Completed' : 'Mark as done'}</label>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteHabit(${habit.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                habitCol.appendChild(habitItem);
+                habitList.appendChild(habitCol);
+            });
+        }
+
+        // Render leaderboard
+        function renderLeaderboard() {
+            const leaderboardBody = document.getElementById('leaderboardBody');
+            leaderboardBody.innerHTML = '';
+            
+            leaderboardData.forEach(user => {
+                const row = document.createElement('tr');
+                row.className = `leaderboard-item rank-${user.rank}`;
+                
+                row.innerHTML = `
+                    <td>
+                        <span class="badge ${user.rank === 1 ? 'bg-warning' : user.rank === 2 ? 'bg-secondary' : user.rank === 3 ? 'bg-danger' : 'bg-light text-dark'}">
+                            ${user.rank}
+                        </span>
+                    </td>
+                    <td>${user.name}</td>
+                    <td>${user.streak} days</td>
+                    <td>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" style="width: ${user.completion}%"></div>
+                        </div>
+                        <small>${user.completion}%</small>
+                    </td>
+                `;
+                
+                leaderboardBody.appendChild(row);
+            });
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Streak Chart
+            const streakCtx = document.getElementById('streakChart').getContext('2d');
+            const streakChart = new Chart(streakCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Daily Completion Rate',
+                        data: [65, 70, 80, 75, 85, 90, 95],
+                        borderColor: '#4361ee',
+                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+            // Completion Chart
+            const completionCtx = document.getElementById('completionChart').getContext('2d');
+            const completionChart = new Chart(completionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Pending'],
+                    datasets: [{
+                        data: [65, 35],
+                        backgroundColor: [
+                            '#4361ee',
+                            '#e9ecef'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Helper functions
+        function getCategoryName(category) {
+            const categories = {
+                'health': 'Health & Fitness',
+                'learning': 'Learning',
+                'productivity': 'Productivity',
+                'other': 'Other'
+            };
+            return categories[category] || 'Other';
+        }
+
+        function toggleHabit(id) {
+            const habit = habits.find(h => h.id === id);
+            if (habit) {
+                habit.completed = !habit.completed;
+                if (habit.completed) {
+                    habit.streak += 1;
+                } else {
+                    habit.streak = Math.max(0, habit.streak - 1);
+                }
+                renderHabits();
+            }
+        }
+
+        function deleteHabit(id) {
+            const index = habits.findIndex(h => h.id === id);
+            if (index !== -1) {
+                habits.splice(index, 1);
+                renderHabits();
+            }
+        }
+    </script>
+</body>
+</html>
